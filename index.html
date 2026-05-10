@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Style-BD Fashion | Strategic Financial Roadmap</title>
+    <!-- Premium Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+    <!-- External Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js?v=2"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js?v=2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js?v=2"></script>
+    <style>
+        :root {
+            --bg-deep: #0a0a0a;
+            --bg-card: #141414;
+            --bg-input: #1e1e1e;
+            --copper: #c5a059;
+            --copper-muted: #8e7341;
+            --copper-glow: rgba(197, 160, 89, 0.2);
+            --text-main: #e0e0e0;
+            --text-muted: #a0a0a0;
+            --accent: #d4af37;
+            --success: #81c784;
+            --glass: rgba(255, 255, 255, 0.03);
+            --border: rgba(197, 160, 89, 0.15);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+        body { background: var(--bg-deep); color: var(--text-main); padding: 40px 24px; line-height: 1.6; overflow-x: hidden; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-deep); }
+        ::-webkit-scrollbar-thumb { background: var(--copper-muted); border-radius: 10px; }
+
+        .container { max-width: 1600px; margin: 0 auto; animation: fadeIn 0.8s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 48px; border-bottom: 1px solid var(--border); padding-bottom: 24px; }
+        .brand h1 { font-size: 2.8rem; font-weight: 700; letter-spacing: -1px; background: linear-gradient(135deg, #fff 0%, var(--copper) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 4px; }
+        .brand p { color: var(--text-muted); font-size: 1.1rem; font-weight: 300; letter-spacing: 1px; text-transform: uppercase; }
+        
+        .header-actions { display: flex; align-items: center; gap: 16px; }
+        .status-badge { background: var(--glass); border: 1px solid var(--border); padding: 10px 20px; border-radius: 12px; font-size: 0.9rem; display: flex; align-items: center; gap: 10px; }
+        .dot { height: 8px; width: 8px; border-radius: 50%; background: var(--success); box-shadow: 0 0 10px var(--success); }
+
+        .lock-btn { padding: 10px 20px; border-radius: 12px; font-weight: 600; cursor: pointer; transition: 0.3s; font-size: 0.85rem; border: 1px solid var(--copper); background: transparent; color: var(--copper); display: flex; align-items: center; gap: 8px; }
+        .lock-btn.unlocked { background: var(--copper); color: var(--bg-deep); }
+        .lock-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px var(--copper-glow); }
+
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px; margin-bottom: 48px; }
+        .kpi-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 24px; padding: 24px; position: relative; overflow: hidden; transition: transform 0.3s ease; }
+        .kpi-card:hover { transform: translateY(-5px); border-color: var(--copper-muted); }
+        .kpi-label { color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 8px; display: block; }
+        .kpi-value { font-size: 1.8rem; font-weight: 700; color: var(--copper); display: block; }
+
+        .card { background: var(--bg-card); border-radius: 32px; padding: 32px; margin-bottom: 40px; border: 1px solid var(--border); box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+        .card-title { font-size: 1.4rem; font-weight: 600; color: #fff; display: flex; align-items: center; gap: 12px; }
+        .card-title::before { content: ''; width: 4px; height: 24px; background: var(--copper); border-radius: 4px; }
+
+        .table-container { overflow-x: auto; border-radius: 16px; background: rgba(0,0,0,0.2); }
+        table { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 1000px; }
+        th { background: rgba(255,255,255,0.02); padding: 14px 10px; text-align: left; font-size: 0.7rem; font-weight: 600; color: var(--copper); text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid var(--border); }
+        td { padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.85rem; color: var(--text-main); vertical-align: middle; }
+        input, select, textarea { background: var(--bg-input); border: 1px solid rgba(255,255,255,0.1); color: #fff; padding: 8px 10px; border-radius: 8px; width: 100%; font-size: 0.85rem; transition: all 0.3s ease; }
+        input:focus, textarea:focus { outline: none; border-color: var(--copper); background: #252525; box-shadow: 0 0 15px var(--copper-glow); }
+        input:disabled, textarea:disabled { opacity: 0.6; cursor: not-allowed; border-color: transparent; }
+        
+        textarea { resize: vertical; min-height: 40px; font-family: 'Inter', sans-serif; }
+        .auto-val { color: var(--copper); font-weight: 600; padding: 4px 8px; background: rgba(197, 160, 89, 0.05); border-radius: 6px; display: inline-block; font-size: 0.8rem; }
+        .profit-val { color: var(--success); font-weight: 700; }
+
+        .chart-container { height: 350px; margin-top: 24px; }
+        .btn-group { display: flex; gap: 16px; margin-top: 40px; justify-content: center; }
+        .btn { padding: 12px 28px; border-radius: 14px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; font-size: 0.9rem; display: flex; align-items: center; gap: 10px; border: none; }
+        .btn-primary { background: var(--copper); color: var(--bg-deep); }
+        .btn-primary:hover { background: #e6c394; transform: translateY(-2px); box-shadow: 0 10px 20px rgba(197, 160, 89, 0.3); }
+        .btn-secondary { background: var(--glass); color: #fff; border: 1px solid var(--border); }
+        .btn-secondary:hover { background: rgba(255,255,255,0.08); }
+        .btn-ghost { background: transparent; color: var(--text-muted); border: 1px solid transparent; font-size: 0.75rem; padding: 6px 12px; }
+        .btn-ghost:hover { color: var(--copper); border-color: var(--border); }
+        .btn-delete { color: #ff5252; opacity: 0.5; transition: 0.2s; cursor: pointer; padding: 5px; }
+        .btn-delete:hover { opacity: 1; transform: scale(1.1); }
+        .btn-ghost:disabled { opacity: 0; pointer-events: none; }
+        .btn-delete:disabled { opacity: 0; pointer-events: none; }
+
+        .bridge-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px; margin-bottom: 24px; background: rgba(255,255,255,0.02); padding: 20px; border-radius: 20px; border: 1px dashed var(--border); }
+    </style>
+</head>
+<body>
+    <div class="container" id="mainContent">
+        <header class="header">
+            <div class="brand">
+                <h1>STYLE-BD FASHION</h1>
+                <p>Strategic Financial Roadmap & Growth Plan</p>
+            </div>
+            <div class="header-actions">
+                <button id="lockBtn" class="lock-btn" onclick="toggleLock()">🔒 UNLOCK TO EDIT</button>
+                <div class="status-badge">
+                    <div class="dot"></div>
+                    <span id="saveBtn">Project Data Synchronized</span>
+                </div>
+            </div>
+        </header>
+
+        <section class="kpi-grid">
+            <div class="kpi-card"><span class="kpi-label">Total CAPEX</span><span class="kpi-value" id="kpiCapex">0 BDT</span></div>
+            <div class="kpi-card"><span class="kpi-label">Monthly OPEX</span><span class="kpi-value" id="kpiOpex">0 BDT</span></div>
+            <div class="kpi-card"><span class="kpi-label">Net Profit Margin</span><span class="kpi-value" id="kpiMargin">0.0%</span></div>
+            <div class="kpi-card"><span class="kpi-label">6th Month Profit</span><span class="kpi-value" id="kpiRevenue">0 BDT</span></div>
+            <div class="kpi-card"><span class="kpi-label">Annual Projection</span><span class="kpi-value" id="kpiAnnual">0 BDT</span></div>
+        </section>
+
+        <div class="card">
+            <div class="card-header"><h2 class="card-title">Product Economics · Piece Level</h2><button class="btn-ghost edit-only" onclick="addProductRow()">+ Add New Product</button></div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th width="120">Item</th><th width="80">Segment</th><th width="200">Fabric Description</th>
+                            <th width="70">Cut+Sew</th><th width="70">Fabric</th><th width="70">Emb+Acc</th>
+                            <th width="70">Ads+Pack</th><th width="70">Overhead</th><th width="80">Total Cost</th>
+                            <th width="80">Retail Price</th><th width="80">Net Profit</th><th width="70">Margin%</th>
+                            <th width="30"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="productBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><h2 class="card-title">Gross → Net Margin Bridge</h2></div>
+            <div class="bridge-grid">
+                <div><span class="kpi-label">Weighted Gross Margin</span><div class="auto-val" id="grossMarginDisplay">0%</div></div>
+                <div><span class="kpi-label">Return + Courier Loss %</span><input type="number" id="bridgeReturn" value="5" step="0.5" oninput="markDirty()"></div>
+                <div><span class="kpi-label">Discounts / Offers %</span><input type="number" id="bridgeDisc" value="2" step="0.5" oninput="markDirty()"></div>
+                <div><span class="kpi-label">Fixed OpEx % of Sales</span><input type="number" id="bridgeOpex" value="10" step="0.5" oninput="markDirty()"></div>
+                <div><span class="kpi-label">Projected Net Margin</span><div class="auto-val" id="netMarginDisplay" style="color:var(--success)">0%</div></div>
+            </div>
+            <div class="chart-container"><canvas id="projectionChart"></canvas></div>
+            <div style="margin-top:32px" class="card-header"><h2 class="card-title">6-Month Growth Projection</h2><button class="btn-ghost edit-only" onclick="addMonthRow()">+ Add Month</button></div>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>Timeline</th><th>Daily Sales (Qty)</th><th>Monthly Turnover</th><th>Net Margin</th><th>Monthly Net Profit</th><th></th></tr></thead>
+                    <tbody id="projectionBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><h2 class="card-title">Initial Setup & Investment (CAPEX)</h2><button class="btn-ghost edit-only" onclick="addCapexRow()">+ Add New Item</button></div>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th width="40">No.</th><th>আইটেম (Description)</th><th width="80">Qty</th><th width="120">Unit Cost</th><th width="150">Total (BDT)</th><th width="30"></th></tr></thead>
+                    <tbody id="capexBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><h2 class="card-title">Monthly Operational Expenses (OPEX)</h2><button class="btn-ghost edit-only" onclick="addOpexRow()">+ Add New Cost</button></div>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th width="120">Category</th><th>Item Name</th><th width="150">Monthly Cost (BDT)</th><th>Rationale / Logic</th><th width="30"></th></tr></thead>
+                    <tbody id="opexBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><h2 class="card-title">Net Profit Distribution</h2><button class="btn-ghost edit-only" onclick="addDistRow()">+ Add Category</button></div>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>Category</th><th width="120">Percentage (%)</th><th width="150">Amount (BDT)</th><th>Purpose / Need</th><th width="30"></th></tr></thead>
+                    <tbody id="distBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><h2 class="card-title">Digital Presence & References</h2><button class="btn-ghost edit-only" onclick="addRefRow()">+ Add More References</button></div>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>Platform / Website Name</th><th>Direct URL</th><th width="120">Link</th><th width="30"></th></tr></thead>
+                    <tbody id="refBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Strategic Analysis & Executive Notes</h2>
+                <button class="btn-ghost edit-only" onclick="generateAnalysisNote()">⟳ Regenerate Analysis</button>
+            </div>
+            <textarea id="execNotes" oninput="uNotes(this.value); autoResize(this);"></textarea>
+            <p style="font-size:0.75rem; color:var(--text-muted); margin-top:10px;">* This section is auto-populated based on financial analysis but remains fully editable.</p>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn btn-secondary edit-only" onclick="clearData()">🧹 RESET DATA</button>
+            <button class="btn btn-primary" id="pdfBtn" onclick="exportPDF()">📸 CAPTURE FULL PAGE → PDF</button>
+        </div>
+        
+        <footer style="text-align: center; margin-top: 60px; color: var(--text-muted); font-size: 0.7rem; letter-spacing: 1px; opacity: 0.6;">
+            CONFIDENTIAL BUSINESS DOCUMENT &copy; 2024 STYLE-BD FASHION · PREPARED FOR INVESTOR REVIEW
+        </footer>
+    </div>
+
+    <!-- Capture Overlay -->
+    <div id="gfpOverlay" style="display:none; position:fixed; inset:0; z-index:99999; background:rgba(10,10,10,0.93); backdrop-filter:blur(12px); flex-direction:column; align-items:center; justify-content:center; color:#e0e0e0;">
+        <div style="text-align:center; max-width:420px; width:90%;">
+            <div style="font-size:3rem; margin-bottom:16px;">📸</div>
+            <h2 style="font-size:1.5rem; font-weight:700; margin-bottom:8px;">Capturing Full Page</h2>
+            <p id="gfpStatus" style="color:#a0a0a0; font-size:0.9rem; margin-bottom:28px;">Initialising...</p>
+            <div style="background:rgba(255,255,255,0.08); border-radius:99px; height:8px; overflow:hidden; margin-bottom:12px;">
+                <div id="gfpBar" style="height:100%; width:0%; background:linear-gradient(90deg, #c5a059, #e6c394); transition:width 0.3s ease;"></div>
+            </div>
+            <p id="gfpPct" style="color:#c5a059; font-size:0.8rem; font-weight:600;">0%</p>
+        </div>
+    </div>
+
+    <script>
+        const KEYS = { PRODUCTS: 'sbd_p_vfinal', CAPEX: 'sbd_c_vfinal', OPEX: 'sbd_o_vfinal', PROJ: 'sbd_j_vfinal', BRIDGE: 'sbd_b_vfinal', DIST: 'sbd_d_vfinal', REFS: 'sbd_r_vfinal', NOTES: 'sbd_n_vfinal' };
+        const DEFAULT = {
+            products: [
+                { id: 1, item: "Kurti / Tops", segment: "Regular", desc: "Premium Cotton, Soft Breathable", cutSew: 180, fabric: 320, emb: 25, adPack: 120, overhead: 60, price: 1200 },
+                { id: 2, item: "2-Piece (Regular)", segment: "Regular", desc: "Linen Cotton Blend, Comfort Fit", cutSew: 200, fabric: 400, emb: 40, adPack: 130, overhead: 70, price: 1450 },
+                { id: 9, item: "2-Piece (VIP)", segment: "VIP", desc: "Premium Silk Blend, Designer Embroidery", cutSew: 250, fabric: 650, emb: 120, adPack: 180, overhead: 110, price: 3200 },
+                { id: 3, item: "VIP Kurti / Tops", segment: "VIP", desc: "Silk Blend with Golden Thread Work", cutSew: 250, fabric: 600, emb: 100, adPack: 180, overhead: 100, price: 2800 },
+                { id: 4, item: "VIP 3-Piece", segment: "VIP", desc: "Raw Silk, Hand Embroidered Border", cutSew: 280, fabric: 750, emb: 120, adPack: 200, overhead: 120, price: 3250 },
+                { id: 5, item: "Luxury Panjabi", segment: "VIP", desc: "Pure Cotton Jamdani, Premium Finish", cutSew: 280, fabric: 700, emb: 110, adPack: 180, overhead: 110, price: 3000 },
+                { id: 6, item: "Premium Borkha", segment: "VIP", desc: "Nida Fabric with Soft Drape, Lightweight", cutSew: 320, fabric: 800, emb: 130, adPack: 190, overhead: 120, price: 3400 },
+                { id: 7, item: "Exclusive Borkha", segment: "Exclusive", desc: "Italian Crepe, Handcrafted Lace Details", cutSew: 350, fabric: 1200, emb: 280, adPack: 230, overhead: 150, price: 4200 },
+                { id: 8, item: "Handcrafted 3-Piece", segment: "Exclusive", desc: "Banarasi Silk, Zari Work, Limited Edition", cutSew: 340, fabric: 1000, emb: 220, adPack: 220, overhead: 140, price: 3900 }
+            ],
+            capex: [
+                { id: 1, item: "Office/Studio Advance (6 Months)", qty: 6, unit: 40000 },
+                { id: 2, item: "IT Hardware (6 PCs)", qty: 6, unit: 57500 },
+                { id: 3, item: "Photography Gear", qty: 1, unit: 550000 },
+                { id: 4, item: "Workspace Furniture", qty: 1, unit: 130000 },
+                { id: 5, item: "Interior & Studio Setup", qty: 1, unit: 197000 },
+                { id: 6, item: "Legal & Branding", qty: 1, unit: 50000 }
+            ],
+            opex: [
+                { id: 1, cat: "Fixed", item: "Team Salary (14 Members)", cost: 228000, rationale: "মডারেটর, মার্কেটার, অপারেশন" },
+                { id: 2, cat: "Fixed", item: "Rent & Utilities", cost: 55000, rationale: "অফিস ভাড়া, বিদ্যুৎ, ইন্টারনেট" },
+                { id: 3, cat: "Variable", item: "Digital Marketing (Ads)", cost: 210000, rationale: "ফেসবুক অ্যাড (প্রতিদিন ৭,০০০)" },
+                { id: 4, cat: "Variable", item: "Packing & Logistics", cost: 85000, rationale: "কুরিয়ার ও রিটার্ন চার্জ" }
+            ],
+            projection: [
+                { month: "Month 1", qty: 28 }, { month: "Month 2", qty: 52 }, { month: "Month 3", qty: 77 }, { month: "Month 4", qty: 101 }, { month: "Month 5", qty: 126 }, { month: "Month 6", qty: 150 }
+            ],
+            dist: [
+                { id: 1, cat: "Re-investment", pct: 60, purpose: "পরবর্তী সিজনের ফেব্রিক ও প্রোডাকশন" },
+                { id: 2, cat: "Business Deposit", pct: 30, purpose: "ইমার্জেন্সি ফান্ড ও সুযোগ" },
+                { id: 3, cat: "Owners Drawing", pct: 10, purpose: "ব্যক্তিগত ডিভিডেন্ড" }
+            ],
+            bridge: { return: 5, disc: 2, opex: 10 },
+            refs: [
+                { label: "Official Website", url: "https://style-bd.com" },
+                { label: "Facebook Page", url: "https://facebook.com/stylebd" }
+            ],
+            notes: ""
+        };
+
+        let state = JSON.parse(JSON.stringify(DEFAULT));
+        let chart = null;
+        let isLocked = true; // Default locked for public viewing
+
+        window.onload = () => { try { loadLocal(); renderAll(); initChart(); } catch(e){ console.error(e); } };
+
+        function toggleLock() {
+            if (isLocked) {
+                const pass = prompt("Enter Password to Unlock Editing:");
+                if (pass === "password") {
+                    isLocked = false;
+                    const btn = document.getElementById('lockBtn');
+                    btn.classList.add('unlocked');
+                    btn.innerHTML = "🔓 UNLOCKED (EDIT MODE)";
+                    renderAll();
+                } else if (pass !== null) {
+                    alert("Incorrect Password!");
+                }
+            } else {
+                isLocked = true;
+                const btn = document.getElementById('lockBtn');
+                btn.classList.remove('unlocked');
+                btn.innerHTML = "🔒 UNLOCK TO EDIT";
+                renderAll();
+            }
+        }
+
+        function loadLocal() {
+            let savedV5 = localStorage.getItem('stylebd_budget_v5');
+            let loaded = savedV5 ? JSON.parse(savedV5) : null;
+            
+            // If v5 is empty, we don't bother migrating corrupted v3 or v4, 
+            // we just let it fall back to the newly updated rich DEFAULT object.
+            
+            if (loaded) {
+                for (let k in loaded) {
+                    if (loaded[k] && typeof loaded[k] === 'object' && !Array.isArray(loaded[k])) {
+                        state[k] = { ...state[k], ...loaded[k] };
+                    } else if (loaded[k] !== undefined && loaded[k] !== null) {
+                        state[k] = loaded[k];
+                    }
+                }
+            }
+            
+            ['products', 'capex', 'opex', 'projection', 'dist', 'refs'].forEach(k => {
+                if (!state[k] || !Array.isArray(state[k]) || state[k].length === 0) state[k] = JSON.parse(JSON.stringify(DEFAULT[k]));
+            });
+            if (state.bridge) {
+                document.getElementById('bridgeReturn').value = state.bridge.return || 0;
+                document.getElementById('bridgeDisc').value = state.bridge.disc || 0;
+                document.getElementById('bridgeOpex').value = state.bridge.opex || 0;
+            }
+            if (!state.notes || state.notes.trim() === "") generateAnalysisNote(true);
+            document.getElementById('execNotes').value = state.notes || "";
+            autoResize(document.getElementById('execNotes'));
+        }
+
+        let saveTimeout;
+        const markDirty = () => {
+            if (isLocked) return;
+            const btn = document.getElementById('saveBtn');
+            btn.textContent = '💾 SYNCING...'; btn.style.color = 'var(--copper)';
+            state.bridge.return = parseFloat(document.getElementById('bridgeReturn').value) || 0;
+            state.bridge.disc = parseFloat(document.getElementById('bridgeDisc').value) || 0;
+            state.bridge.opex = parseFloat(document.getElementById('bridgeOpex').value) || 0;
+            renderAll(); updateChart();
+            clearTimeout(saveTimeout);
+            saveTimeout = setTimeout(() => {
+                localStorage.setItem('stylebd_budget_v5', JSON.stringify(state));
+                btn.textContent = 'Project Data Synchronized'; btn.style.color = '';
+            }, 1000);
+        };
+
+        function clearData() { if (isLocked) return; if (confirm("Reset to default?")) { localStorage.clear(); location.reload(); } }
+        function uRef(index, field, value) { if (isLocked) return; state.refs[index][field] = value; markDirty(); }
+        function uNotes(value) { if (isLocked) return; state.notes = value; markDirty(); }
+        function u(c, i, f, v) { if (isLocked) return; let n = v; if(['qty','unit','cost','pct','price','cutSew','fabric','emb','adPack','overhead'].includes(f)) n = parseFloat(v)||0; state[c][i][f] = n; markDirty(); }
+        function del(c, i) { if (isLocked) return; state[c].splice(i, 1); markDirty(); }
+        function addProductRow() { if (isLocked) return; state.products.push({id:Date.now(),item:"New",segment:"Regular",desc:"",cutSew:0,fabric:0,emb:0,adPack:0,overhead:0,price:0}); markDirty(); }
+        function addCapexRow() { if (isLocked) return; state.capex.push({id:Date.now(),item:"New Asset",qty:1,unit:0}); markDirty(); }
+        function addOpexRow() { if (isLocked) return; state.opex.push({id:Date.now(),cat:"Misc",item:"",cost:0,rationale:""}); markDirty(); }
+        function addMonthRow() { if (isLocked) return; state.projection.push({month:"Month "+(state.projection.length+1),qty:0}); markDirty(); }
+        function addDistRow() { if (isLocked) return; state.dist.push({id:Date.now(),cat:"New",pct:0,purpose:""}); markDirty(); }
+        function addRefRow() { if (isLocked) return; state.refs.push({label: "New", url: "https://"}); markDirty(); }
+
+        const calc = {
+            totalCost: (p) => (p.cutSew||0) + (p.fabric||0) + (p.emb||0) + (p.adPack||0) + (p.overhead||0),
+            unitProfit: (p) => (p.price||0) - calc.totalCost(p),
+            unitMargin: (p) => p.price ? (calc.unitProfit(p) / p.price * 100) : 0,
+            avgGrossMargin: () => {
+                let rev = 0, cost = 0;
+                state.products.forEach(p => { rev += (p.price||0); cost += calc.totalCost(p); });
+                return rev ? ((rev - cost) / rev * 100) : 0;
+            },
+            netMargin: () => Math.max(0, calc.avgGrossMargin() - state.bridge.return - state.bridge.disc - state.bridge.opex),
+            avgPrice: () => state.products.length ? (state.products.reduce((a, p) => a + (p.price||0), 0) / state.products.length) : 0,
+            totalCapex: () => state.capex.reduce((a, c) => a + ((c.qty||0) * (c.unit||0)), 0),
+            totalOpex: () => state.opex.reduce((a, o) => a + (o.cost||0), 0)
+        };
+
+        function generateAnalysisNote(isInitial = false) {
+            if (isLocked && !isInitial) return;
+            const nm = calc.netMargin().toFixed(1), cp = calc.totalCapex().toLocaleString();
+            const note = `EXECUTIVE SUMMARY: \n\nThis strategic plan highlights a high-growth venture with a robust ${nm}% net margin. \n\n1. Investment: A total CAPEX of ${cp} BDT is required for setup. \n2. Scalability: Operational efficiency and premium positioning ensure long-term sustainability.`;
+            if (isInitial || !state.notes || state.notes.includes("EXECUTIVE SUMMARY:")) {
+                state.notes = note; document.getElementById('execNotes').value = note; autoResize(document.getElementById('execNotes'));
+            }
+        }
+
+        function renderAll() {
+            const dis = isLocked ? 'disabled' : '';
+            
+            // Sync Bridge Inputs
+            document.getElementById('bridgeReturn').disabled = isLocked;
+            document.getElementById('bridgeDisc').disabled = isLocked;
+            document.getElementById('bridgeOpex').disabled = isLocked;
+            document.getElementById('execNotes').disabled = isLocked;
+            
+            // Toggle visibility of edit-only elements
+            document.querySelectorAll('.edit-only').forEach(el => el.style.display = isLocked ? 'none' : 'flex');
+
+            const bP = document.getElementById('productBody'); bP.innerHTML = '';
+            state.products.forEach((p, i) => {
+                bP.innerHTML += `<tr>
+                    <td><input type="text" value="${p.item}" ${dis} oninput="u('products',${i},'item',this.value)"></td>
+                    <td><input type="text" value="${p.segment}" ${dis} oninput="u('products',${i},'segment',this.value)"></td>
+                    <td><textarea ${dis} oninput="u('products',${i},'desc',this.value)">${p.desc}</textarea></td>
+                    <td><input type="number" value="${p.cutSew}" ${dis} oninput="u('products',${i},'cutSew',this.value)"></td>
+                    <td><input type="number" value="${p.fabric}" ${dis} oninput="u('products',${i},'fabric',this.value)"></td>
+                    <td><input type="number" value="${p.emb}" ${dis} oninput="u('products',${i},'emb',this.value)"></td>
+                    <td><input type="number" value="${p.adPack}" ${dis} oninput="u('products',${i},'adPack',this.value)"></td>
+                    <td><input type="number" value="${p.overhead}" ${dis} oninput="u('products',${i},'overhead',this.value)"></td>
+                    <td><span class="auto-val">${calc.totalCost(p).toLocaleString()}</span></td>
+                    <td><input type="number" value="${p.price}" ${dis} oninput="u('products',${i},'price',this.value)"></td>
+                    <td><span class="auto-val profit-val">${calc.unitProfit(p).toLocaleString()}</span></td>
+                    <td><span class="auto-val">${calc.unitMargin(p).toFixed(1)}%</span></td>
+                    <td><button class="btn-delete" ${dis} onclick="del('products',${i})">✕</button></td></tr>`;
+            });
+            const bC = document.getElementById('capexBody'); bC.innerHTML = '';
+            state.capex.forEach((c, i) => {
+                bC.innerHTML += `<tr><td>${i+1}</td>
+                    <td><input type="text" value="${c.item}" ${dis} oninput="u('capex',${i},'item',this.value)"></td>
+                    <td><input type="number" value="${c.qty}" ${dis} oninput="u('capex',${i},'qty',this.value)"></td>
+                    <td><input type="number" value="${c.unit}" ${dis} oninput="u('capex',${i},'unit',this.value)"></td>
+                    <td><span class="auto-val">${(c.qty*c.unit).toLocaleString()}</span></td>
+                    <td><button class="btn-delete" ${dis} onclick="del('capex',${i})">✕</button></td></tr>`;
+            });
+            const bO = document.getElementById('opexBody'); bO.innerHTML = '';
+            state.opex.forEach((o, i) => {
+                bO.innerHTML += `<tr>
+                    <td><input type="text" value="${o.cat}" ${dis} oninput="u('opex',${i},'cat',this.value)"></td>
+                    <td><input type="text" value="${o.item}" ${dis} oninput="u('opex',${i},'item',this.value)"></td>
+                    <td><input type="number" value="${o.cost}" ${dis} oninput="u('opex',${i},'cost',this.value)"></td>
+                    <td><input type="text" value="${o.rationale}" ${dis} oninput="u('opex',${i},'rationale',this.value)"></td>
+                    <td><button class="btn-delete" ${dis} onclick="del('opex',${i})">✕</button></td></tr>`;
+            });
+            const bJ = document.getElementById('projectionBody'); bJ.innerHTML = '';
+            const ap = calc.avgPrice(), nm = calc.netMargin();
+            state.projection.forEach((j, i) => {
+                const turn = j.qty * 30 * ap, prof = turn * (nm/100);
+                bJ.innerHTML += `<tr>
+                    <td><input type="text" value="${j.month}" ${dis} oninput="u('projection',${i},'month',this.value)"></td>
+                    <td><input type="number" value="${j.qty}" ${dis} oninput="u('projection',${i},'qty',this.value)"></td>
+                    <td><span class="auto-val">${turn.toLocaleString()}</span></td>
+                    <td><span class="auto-val" style="color:var(--accent)">${nm.toFixed(1)}%</span></td>
+                    <td><span class="auto-val profit-val">${prof.toLocaleString()}</span></td>
+                    <td><button class="btn-delete" ${dis} onclick="del('projection',${i})">✕</button></td></tr>`;
+            });
+            const bD = document.getElementById('distBody'); bD.innerHTML = '';
+            const rev6 = (state.projection[state.projection.length-1]?.qty || 0) * 30 * ap;
+            const base = rev6 * (nm/100);
+            state.dist.forEach((d, i) => {
+                bD.innerHTML += `<tr>
+                    <td><input type="text" value="${d.cat}" ${dis} oninput="u('dist',${i},'cat',this.value)"></td>
+                    <td><input type="number" value="${d.pct}" ${dis} oninput="u('dist',${i},'pct',this.value)"></td>
+                    <td><span class="auto-val">${(base * (d.pct/100)).toLocaleString()}</span></td>
+                    <td><input type="text" value="${d.purpose}" ${dis} oninput="u('dist',${i},'purpose',this.value)"></td>
+                    <td><button class="btn-delete" ${dis} onclick="del('dist',${i})">✕</button></td></tr>`;
+            });
+            const bR = document.getElementById('refBody'); bR.innerHTML = '';
+            state.refs.forEach((r, i) => {
+                bR.innerHTML += `<tr>
+                    <td><input type="text" value="${r.label}" ${dis} oninput="uRef(${i},'label',this.value)"></td>
+                    <td><input type="text" value="${r.url}" ${dis} oninput="uRef(${i},'url',this.value)"></td>
+                    <td><button class="btn-ghost" onclick="window.open('${r.url}','_blank')">Visit →</button></td>
+                    <td><button class="btn-delete" ${dis} onclick="del('refs',${i})">✕</button></td></tr>`;
+            });
+            document.getElementById('grossMarginDisplay').innerText = calc.avgGrossMargin().toFixed(1) + "%";
+            document.getElementById('netMarginDisplay').innerText = nm.toFixed(1) + "%";
+            document.getElementById('kpiCapex').innerText = calc.totalCapex().toLocaleString() + " BDT";
+            document.getElementById('kpiOpex').innerText = calc.totalOpex().toLocaleString() + " BDT";
+            document.getElementById('kpiMargin').innerText = nm.toFixed(1) + "%";
+            document.getElementById('kpiRevenue').innerText = (rev6 * (nm/100)).toLocaleString() + " BDT";
+            document.getElementById('kpiAnnual').innerText = (rev6 * (nm/100) * 12).toLocaleString() + " BDT";
+        }
+
+        const dataLabelsPlugin = {
+            id: 'dataLabelsPlugin',
+            afterDatasetsDraw(chart) {
+                const { ctx } = chart;
+                ctx.save();
+                ctx.font = '600 13px "Outfit", sans-serif';
+                ctx.fillStyle = '#c5a059';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'bottom';
+                chart.data.datasets.forEach((dataset, i) => {
+                    const meta = chart.getDatasetMeta(i);
+                    meta.data.forEach((datapoint, index) => {
+                        const val = dataset.data[index];
+                        if (val > 0 || val === 0) {
+                            ctx.fillText(Math.round(val).toLocaleString(), datapoint.x, datapoint.y - 12);
+                        }
+                    });
+                });
+                ctx.restore();
+            }
+        };
+
+        function initChart() {
+            const ctx = document.getElementById('projectionChart').getContext('2d');
+            chart = new Chart(ctx, {
+                type: 'line', 
+                data: { labels: state.projection.map(j=>j.month), datasets: [{ label: 'Profit', data: state.projection.map(j=>j.qty*30*calc.avgPrice()*(calc.netMargin()/100)), borderColor: '#c5a059', backgroundColor: 'rgba(197, 160, 89, 0.1)', borderWidth: 3, fill: true, tension: 0.4, pointRadius: 4, pointBackgroundColor: '#c5a059' }] },
+                plugins: [dataLabelsPlugin],
+                options: { responsive: true, maintainAspectRatio: false, layout: { padding: { top: 30, right: 20 } }, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#a0a0a0' } }, x: { grid: { display: false }, ticks: { color: '#a0a0a0' } } } }
+            });
+        }
+        function updateChart() { if(chart){ chart.data.labels = state.projection.map(j=>j.month); chart.data.datasets[0].data = state.projection.map(j=>j.qty*30*calc.avgPrice()*(calc.netMargin()/100)); chart.update(); } }
+        function autoResize(el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }
+
+        async function exportPDF() {
+            const overlay = document.getElementById('gfpOverlay'), gBar = document.getElementById('gfpBar'), gPct = document.getElementById('gfpPct'), btn = document.getElementById('pdfBtn');
+            const W = (p, m) => { gBar.style.width = p+'%'; gPct.textContent = Math.round(p)+'%'; if(m) document.getElementById('gfpStatus').textContent = m; };
+            try {
+                btn.disabled = true; overlay.style.display = 'flex'; W(5, 'Preparing...');
+                document.querySelectorAll('input, textarea').forEach(el => { if(el.tagName==='TEXTAREA') el.innerHTML = el.value; else el.setAttribute('value', el.value); });
+                const ui = document.querySelectorAll('.btn-group, .btn-ghost, .btn-delete, .status-badge, .lock-btn');
+                ui.forEach(el => el.style.visibility = 'hidden');
+                const canvas = await html2canvas(document.documentElement, { scale: 2, useCORS: true, backgroundColor: '#0a0a0a', width: Math.max(document.documentElement.scrollWidth, 1440), height: document.documentElement.scrollHeight });
+                ui.forEach(el => el.style.visibility = '');
+                const { jsPDF } = window.jspdf; const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'landscape', compress: true });
+                const PW = 297, PH = 210, sliceH = Math.floor(canvas.width * (PH/PW)), nP = Math.ceil(canvas.height / sliceH);
+                for (let i=0; i<nP; i++) {
+                    if(i>0) pdf.addPage([PW, PH], 'landscape');
+                    const sY = i*sliceH, sH = Math.min(sliceH, canvas.height - sY);
+                    const pC = document.createElement('canvas'); pC.width = canvas.width; pC.height = sliceH;
+                    const pCtx = pC.getContext('2d'); pCtx.fillStyle = '#0a0a0a'; pCtx.fillRect(0,0,pC.width,pC.height);
+                    pCtx.drawImage(canvas, 0, sY, canvas.width, sH, 0, 0, canvas.width, sH);
+                    pdf.addImage(pC.toDataURL('image/jpeg', 0.9), 'JPEG', 0, 0, PW, PH);
+                    W(60 + ((i+1)/nP)*35, `Page ${i+1}/${nP}`); await new Promise(r=>setTimeout(r, 20));
+                }
+                pdf.save('StyleBD_Roadmap.pdf'); overlay.style.display = 'none'; btn.disabled = false;
+            } catch(e) { console.error(e); overlay.style.display = 'none'; btn.disabled = false; alert('Export failed'); }
+        }
+    </script>
+</body>
+</html>
