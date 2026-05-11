@@ -126,7 +126,7 @@
                 <table>
                     <thead>
                         <tr>
-                            <th width="120">Item</th><th width="80">Segment</th><th width="200">Fabric Description</th>
+                            <th width="180">Item</th><th width="100">Segment</th><th width="200">Fabric Description</th>
                             <th width="70">Cut+Sew</th><th width="70">Fabric</th><th width="70">Emb+Acc</th>
                             <th width="70">Ads+Pack</th><th width="70">Overhead</th><th width="80">Total Cost</th>
                             <th width="80">Retail Price</th><th width="80">Net Profit</th><th width="70">Margin%</th>
@@ -144,7 +144,7 @@
                 <div><span class="kpi-label">Weighted Gross Margin</span><div class="auto-val" id="grossMarginDisplay">0%</div></div>
                 <div><span class="kpi-label">Return + Courier Loss %</span><input type="number" id="bridgeReturn" value="5" step="0.5" oninput="markDirty()"></div>
                 <div><span class="kpi-label">Discounts / Offers %</span><input type="number" id="bridgeDisc" value="2" step="0.5" oninput="markDirty()"></div>
-                <div><span class="kpi-label">Fixed OpEx % of Sales</span><input type="number" id="bridgeOpex" value="10" step="0.5" oninput="markDirty()"></div>
+                <div><span class="kpi-label">Fixed OpEx % of Sales</span><input type="number" id="bridgeOpex" value="7" step="0.5" oninput="markDirty()"></div>
                 <div><span class="kpi-label">Projected Net Margin</span><div class="auto-val" id="netMarginDisplay" style="color:var(--success)">0%</div></div>
             </div>
             <div class="chart-container"><canvas id="projectionChart"></canvas></div>
@@ -263,15 +263,15 @@
         const KEYS = { PRODUCTS: 'sbd_p_vfinal', CAPEX: 'sbd_c_vfinal', OPEX: 'sbd_o_vfinal', PROJ: 'sbd_j_vfinal', BRIDGE: 'sbd_b_vfinal', DIST: 'sbd_d_vfinal', REFS: 'sbd_r_vfinal', NOTES: 'sbd_n_vfinal' };
         const DEFAULT = {
             products: [
-                { id: 1, item: "Kurti / Tops", segment: "Regular", desc: "Premium Cotton, Soft Breathable", cutSew: 180, fabric: 320, emb: 25, adPack: 120, overhead: 60, price: 1200 },
-                { id: 2, item: "2-Piece (Regular)", segment: "Regular", desc: "Linen Cotton Blend, Comfort Fit", cutSew: 200, fabric: 400, emb: 40, adPack: 130, overhead: 70, price: 1450 },
-                { id: 9, item: "2-Piece (VIP)", segment: "VIP", desc: "Premium Silk Blend, Designer Embroidery", cutSew: 250, fabric: 650, emb: 120, adPack: 180, overhead: 110, price: 3200 },
-                { id: 3, item: "VIP Kurti / Tops", segment: "VIP", desc: "Silk Blend with Golden Thread Work", cutSew: 250, fabric: 600, emb: 100, adPack: 180, overhead: 100, price: 2800 },
-                { id: 4, item: "VIP 3-Piece", segment: "VIP", desc: "Raw Silk, Hand Embroidered Border", cutSew: 280, fabric: 750, emb: 120, adPack: 200, overhead: 120, price: 3250 },
-                { id: 5, item: "Luxury Panjabi", segment: "VIP", desc: "Pure Cotton Jamdani, Premium Finish", cutSew: 280, fabric: 700, emb: 110, adPack: 180, overhead: 110, price: 3000 },
-                { id: 6, item: "Premium Borkha", segment: "VIP", desc: "Nida Fabric with Soft Drape, Lightweight", cutSew: 320, fabric: 800, emb: 130, adPack: 190, overhead: 120, price: 3400 },
-                { id: 7, item: "Exclusive Borkha", segment: "Exclusive", desc: "Italian Crepe, Handcrafted Lace Details", cutSew: 350, fabric: 1200, emb: 280, adPack: 230, overhead: 150, price: 4200 },
-                { id: 8, item: "Handcrafted 3-Piece", segment: "Exclusive", desc: "Banarasi Silk, Zari Work, Limited Edition", cutSew: 340, fabric: 1000, emb: 220, adPack: 220, overhead: 140, price: 3900 }
+                { id: 1, item: "Kurti / Tops", segment: "Regular", desc: "Premium Cotton, Soft Breathable", cutSew: 180, fabric: 320, emb: 25, adPack: 120, overhead: 40, price: 999 },
+                { id: 2, item: "2-Piece (Regular)", segment: "Regular", desc: "Linen Cotton Blend, Comfort Fit", cutSew: 250, fabric: 900, emb: 40, adPack: 130, overhead: 70, price: 1999 },
+                { id: 9, item: "2-Piece (VIP)", segment: "VIP", desc: "Premium Silk Blend, Designer Embroidery", cutSew: 300, fabric: 1250, emb: 300, adPack: 180, overhead: 100, price: 3599 },
+                { id: 3, item: "VIP Kurti / Tops", segment: "VIP", desc: "Silk Blend with Golden Thread Work", cutSew: 250, fabric: 600, emb: 100, adPack: 180, overhead: 60, price: 1950 },
+                { id: 4, item: "VIP 3-Piece", segment: "VIP", desc: "Raw Silk, Hand Embroidered Border", cutSew: 280, fabric: 1500, emb: 300, adPack: 200, overhead: 120, price: 3699 },
+                { id: 5, item: "Luxury Panjabi", segment: "VIP", desc: "Pure Cotton Jamdani, Premium Finish", cutSew: 280, fabric: 700, emb: 110, adPack: 180, overhead: 70, price: 2599 },
+                { id: 6, item: "Premium Borkha", segment: "VIP", desc: "Charey  Lightweight borka", cutSew: 320, fabric: 900, emb: 130, adPack: 190, overhead: 80, price: 2799 },
+                { id: 7, item: "Exclusive Borkha", segment: "Exclusive", desc: "Italian Crepe, Handcrafted Lace Details", cutSew: 350, fabric: 1200, emb: 280, adPack: 230, overhead: 100, price: 3599 },
+                { id: 8, item: "Handcrafted 3-Piece", segment: "Exclusive", desc: "Banarasi Silk, Zari Work, Limited Edition", cutSew: 340, fabric: 1000, emb: 220, adPack: 220, overhead: 90, price: 3199 }
             ],
             capex: [
                 { id: 1, item: "Office/Studio Advance (6 Months)", qty: 6, unit: 40000 },
@@ -288,14 +288,14 @@
                 { id: 4, cat: "Variable", item: "Packing & Logistics", cost: 85000, rationale: "কুরিয়ার ও রিটার্ন চার্জ" }
             ],
             projection: [
-                { month: "Month 1", qty: 28 }, { month: "Month 2", qty: 52 }, { month: "Month 3", qty: 77 }, { month: "Month 4", qty: 101 }, { month: "Month 5", qty: 126 }, { month: "Month 6", qty: 150 }
+                { month: "Month 1", qty: 28 }, { month: "Month 2", qty: 52 }, { month: "Month 3", qty: 80 }, { month: "Month 4", qty: 144 }, { month: "Month 5", qty: 160 }, { month: "Month 6", qty: 180 }
             ],
             dist: [
                 { id: 1, cat: "Re-investment", pct: 60, purpose: "পরবর্তী সিজনের ফেব্রিক ও প্রোডাকশন" },
                 { id: 2, cat: "Business Deposit", pct: 30, purpose: "ইমার্জেন্সি ফান্ড ও সুযোগ" },
                 { id: 3, cat: "Owners Drawing", pct: 10, purpose: "ব্যক্তিগত ডিভিডেন্ড" }
             ],
-            bridge: { return: 5, disc: 2, opex: 10 },
+            bridge: { return: 5, disc: 2, opex: 7 },
             refs: [
                 { label: "Official Website", url: "https://edaystore.com/stitche" },
                 { label: "Facebook Page", url: "https://www.facebook.com/stitchwithme30" }
