@@ -309,11 +309,25 @@
             ]
         };
 
+        const BIN_ID = '6a024696adc21f119a86c683';
+        const MASTER_KEY = '$2a$10$gOl5.fTtQeviqLvrEUIiOOJTDfYpucPWy5Cnc5xjb/0NES55Ni4cu';
         let state = JSON.parse(JSON.stringify(DEFAULT));
         let chart = null;
         let isLocked = true; // Default locked for public viewing
 
-        window.onload = () => { try { loadLocal(); renderAll(); initChart(); } catch(e){ console.error(e); } };
+        window.onload = async () => { 
+            try { 
+                document.getElementById('saveBtn').textContent = 'Loading Cloud Data...';
+                await loadLocal(); 
+                renderAll(); 
+                initChart(); 
+                document.getElementById('saveBtn').textContent = 'Cloud Data Synced';
+            } catch(e){ 
+                console.error(e); 
+                renderAll(); 
+                initChart();
+            } 
+        };
 
         function toggleLock() {
             if (isLocked) {
@@ -336,21 +350,26 @@
             }
         }
 
-        function loadLocal() {
-            let savedV5 = localStorage.getItem('stylebd_budget_v5');
-            let loaded = savedV5 ? JSON.parse(savedV5) : null;
-            
-            // If v5 is empty, we don't bother migrating corrupted v3 or v4, 
-            // we just let it fall back to the newly updated rich DEFAULT object.
-            
-            if (loaded) {
-                for (let k in loaded) {
-                    if (loaded[k] && typeof loaded[k] === 'object' && !Array.isArray(loaded[k])) {
-                        state[k] = { ...state[k], ...loaded[k] };
-                    } else if (loaded[k] !== undefined && loaded[k] !== null) {
-                        state[k] = loaded[k];
+        async function loadLocal() {
+            try {
+                let res = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest`, {
+                    headers: { 'X-Master-Key': MASTER_KEY }
+                });
+                if (res.ok) {
+                    let json = await res.json();
+                    let loaded = json.record;
+                    if (loaded && !loaded.status) {
+                        for (let k in loaded) {
+                            if (loaded[k] && typeof loaded[k] === 'object' && !Array.isArray(loaded[k])) {
+                                state[k] = { ...state[k], ...loaded[k] };
+                            } else if (loaded[k] !== undefined && loaded[k] !== null) {
+                                state[k] = loaded[k];
+                            }
+                        }
                     }
                 }
+            } catch (e) {
+                console.error("Cloud load failed", e);
             }
             
             ['products', 'capex', 'opex', 'projection', 'dist', 'refs'].forEach(k => {
@@ -379,13 +398,35 @@
             state.bridge.opex = parseFloat(document.getElementById('bridgeOpex').value) || 0;
             renderAll(); updateChart();
             clearTimeout(saveTimeout);
-            saveTimeout = setTimeout(() => {
-                localStorage.setItem('stylebd_budget_v5', JSON.stringify(state));
-                btn.textContent = 'Project Data Synchronized'; btn.style.color = '';
-            }, 1000);
+            saveTimeout = setTimeout(async () => {
+                try {
+                    await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json', 'X-Master-Key': MASTER_KEY },
+                        body: JSON.stringify(state)
+                    });
+                    btn.textContent = 'Cloud Data Synchronized'; btn.style.color = '';
+                } catch(e) {
+                    btn.textContent = '⚠️ Save Failed'; btn.style.color = 'red';
+                }
+            }, 1500);
         };
 
-        function clearData() { if (isLocked) return; if (confirm("Reset to default?")) { localStorage.clear(); location.reload(); } }
+        async function clearData() { 
+            if (isLocked) return; 
+            if (confirm("Reset to default?")) { 
+                const btn = document.getElementById('saveBtn');
+                btn.textContent = '🧹 RESETTING...';
+                try {
+                    await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json', 'X-Master-Key': MASTER_KEY },
+                        body: JSON.stringify(DEFAULT)
+                    });
+                } catch(e) {}
+                location.reload(); 
+            } 
+        }
         function uRef(index, field, value) { if (isLocked) return; state.refs[index][field] = value; markDirty(); }
         function uNotes(value) { if (isLocked) return; state.notes = value; markDirty(); }
         function u(c, i, f, v) { if (isLocked) return; let n = v; if(['qty','unit','cost','pct','price','cutSew','fabric','emb','adPack','overhead'].includes(f)) n = parseFloat(v)||0; state[c][i][f] = n; markDirty(); }
@@ -443,9 +484,20 @@
             if (isLocked) return; 
             state.roadmap[i][f] = v; 
             clearTimeout(saveTimeout); 
-            saveTimeout = setTimeout(() => { 
-                localStorage.setItem('stylebd_budget_v5', JSON.stringify(state)); 
-            }, 1000); 
+            const btn = document.getElementById('saveBtn');
+            btn.textContent = '💾 SYNCING...'; btn.style.color = 'var(--copper)';
+            saveTimeout = setTimeout(async () => { 
+                try {
+                    await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json', 'X-Master-Key': MASTER_KEY },
+                        body: JSON.stringify(state)
+                    });
+                    btn.textContent = 'Cloud Data Synchronized'; btn.style.color = '';
+                } catch(e) {
+                    btn.textContent = '⚠️ Save Failed'; btn.style.color = 'red';
+                }
+            }, 1500); 
         }
         function resetRoadmap() { if (isLocked) return; state.roadmap = JSON.parse(JSON.stringify(DEFAULT.roadmap)); renderAll(); markDirty(); }
 
